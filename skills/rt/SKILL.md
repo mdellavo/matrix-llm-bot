@@ -23,7 +23,7 @@ Reply as a compact card, one short line each:
   Certified Fresh if it is. Add the top critics' score if given.
 - The Popcornmeter with 🍿, and its rating count.
 - Who directed it, then the main cast, with the characters they play when given.
-  Three or four names is plenty.
+  Two or three names is plenty.
 - The critics consensus, quoted, if there is one.
 - The trailer as a Markdown link with its name, if there is one.
 

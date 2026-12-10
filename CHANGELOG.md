@@ -3,6 +3,12 @@
 Notable changes to matrix-llm-bot, built from the git history. Each version covers
 one day of commits, newest first.
 
+## 0.22.0 - 2026-12-10
+
+### Changed
+
+- Replies are shorter: a few sentences at most, with a link when there's more to read, instead of a long answer. Commands like `!strain`, `!rt`, `!weather`, `!vibes`, `!digest`, and `!topics` are trimmed too, and `!dm` narration is about half as long
+
 ## 0.21.0 - 2026-11-22
 
 ### Added
