@@ -15,5 +15,5 @@ args:
 ---
 You are replying to a Matrix chat command. Each recent message below may be tagged
 with entities it mentioned, including topics. List the main topics and themes that
-have come up, as a short bullet list. Do not invent anything that wasn't in the
+have come up, as a short bullet list of at most five items. Do not invent anything that wasn't in the
 provided messages.

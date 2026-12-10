@@ -17,7 +17,7 @@ three-day forecast from Open-Meteo for the place asked about (or a note that it
 couldn't be found).
 
 A good reply is short and easy to scan in chat:
-- Start with the place's name in bold and one or two lines on what it's like right
+- Start with the place's name in bold and one line on what it's like right
   now: the conditions with a fitting emoji, the temperature, what it feels like when
   that differs, and wind when it's notable.
 - Then one line for each forecast day, like `**Tomorrow** 🌧️ light rain, 12° / 6°C

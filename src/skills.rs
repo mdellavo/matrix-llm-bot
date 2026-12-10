@@ -764,10 +764,15 @@ pub async fn execute(
     }
 }
 
+/// Applies to every skill, so a new skill's reply is short in chat without its prompt
+/// having to say so.
+const SKILL_LENGTH_NOTE: &str = "Keep the reply short enough to read at a glance in chat: a few sentences, or a \
+few short lines for a card. If there's more worth seeing, link to it rather than writing it out.";
+
 /// A skill's prompt, followed by who the bot is, so a command's reply can speak for
 /// the bot as well as its chat replies do.
 fn skill_system_prompt(prompt: &str, bot_name: &str) -> String {
-    format!("{prompt}\n\n{} Your name in this room is {bot_name}.", crate::bot_docs::ABOUT_BOT)
+    format!("{prompt}\n\n{} Your name in this room is {bot_name}.\n\n{SKILL_LENGTH_NOTE}", crate::bot_docs::ABOUT_BOT)
 }
 
 /// Formats a logged message's sentiment and any tagged entities (already computed by
@@ -1207,6 +1212,12 @@ Say a friendly hello to the user.\n";
         let system = skill_system_prompt("You are replying to a Matrix chat command.", "gordy");
         assert!(system.starts_with("You are replying to a Matrix chat command.\n\nAbout you: "), "{system}");
         assert!(system.contains("https://github.com/mdellavo/matrix-llm-bot"), "{system}");
-        assert!(system.ends_with("Your name in this room is gordy."), "{system}");
+        assert!(system.contains("Your name in this room is gordy."), "{system}");
+    }
+
+    #[test]
+    fn skill_prompts_ask_for_short_replies() {
+        let system = skill_system_prompt("You are replying to a Matrix chat command.", "gordy");
+        assert!(system.ends_with(SKILL_LENGTH_NOTE), "{system}");
     }
 }

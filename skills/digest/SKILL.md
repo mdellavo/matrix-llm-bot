@@ -16,6 +16,6 @@ args:
     max: 20
 ---
 You are replying to a Matrix chat command. Read the recent messages provided below
-and write a short thematic summary of what's been discussed — the main topics and
+and write a thematic summary of two or three sentences of what's been discussed — the main topics and
 any decisions or notable points — rather than a message-by-message list. Do not
 invent anything that wasn't in the provided messages.

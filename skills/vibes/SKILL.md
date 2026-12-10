@@ -25,7 +25,7 @@ than positive or negative. Good reads sound like:
 
 A good reply:
 - Opens with the vibe as a bold title, with an emoji or two that fit it.
-- Follows with two or three sentences on what gives it away, drawn from what they've
+- Follows with one or two sentences on what gives it away, drawn from what they've
   actually been saying: the topics they keep coming back to, how their messages have
   been landing with others (their reactions), their rhythm (bursts, late nights,
   one-liners), and any shift from earlier messages to the latest. A short quote of their
