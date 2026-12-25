@@ -3,6 +3,16 @@
 Notable changes to matrix-llm-bot, built from the git history. Each version covers
 one day of commits, newest first.
 
+## 0.23.0 - 2026-12-24
+
+### Changed
+
+- The bot's notes on older chat now build on the previous ones, so running jokes and things people said they'd do can outlast the last 250 messages. They're sorted into commitments, jokes, people, and topics, with dates
+
+### Fixed
+
+- Notes on older chat no longer get cut off partway and saved like that. If an update fails, the bot keeps the notes it had and tries again later, and notes that were already cut off are replaced
+
 ## 0.22.0 - 2026-12-10
 
 ### Changed

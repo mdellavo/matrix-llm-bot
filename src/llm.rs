@@ -158,6 +158,36 @@ pub async fn complete(
     usage_tracker: &UsageTracker,
     rate_limit: &Throttle,
 ) -> Result<String> {
+    let (content, stop_reason) = run_to_end(client, request, usage_tracker, rate_limit).await?;
+    finish_reply(&content, &stop_reason)
+}
+
+/// `complete` for text that's kept rather than posted. A refusal or a token cutoff is
+/// an error, since the notes `complete` puts in their place are only meant for chat.
+pub async fn complete_whole(
+    client: &Anthropic,
+    request: &CompletionRequest<'_>,
+    usage_tracker: &UsageTracker,
+    rate_limit: &Throttle,
+) -> Result<String> {
+    let (content, stop_reason) = run_to_end(client, request, usage_tracker, rate_limit).await?;
+    anyhow::ensure!(!matches!(stop_reason.as_str(), "refusal" | "max_tokens"), "response was incomplete (stop_reason: {stop_reason})");
+    finish_reply(&content, &stop_reason)
+}
+
+/// Whether `text` is, or ends with, what `complete` says in place of a whole answer.
+pub fn is_incomplete(text: &str) -> bool {
+    text == REFUSAL_REPLY || text.ends_with(TRUNCATED_SUFFIX)
+}
+
+/// Sends `request` and any continuations, returning the last response's content and
+/// stop reason.
+async fn run_to_end(
+    client: &Anthropic,
+    request: &CompletionRequest<'_>,
+    usage_tracker: &UsageTracker,
+    rate_limit: &Throttle,
+) -> Result<(Vec<Value>, String)> {
     let mut body = build_body(request);
     let beta = supports_fallback(request.model).then_some(FALLBACK_BETA);
 
@@ -191,7 +221,7 @@ pub async fn complete(
             continue;
         }
 
-        return finish_reply(&content, stop_reason);
+        return Ok((content, stop_reason.to_string()));
     }
 
     unreachable!("the loop's last attempt always returns")

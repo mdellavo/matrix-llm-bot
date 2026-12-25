@@ -358,6 +358,9 @@ up to 200 per room and 300 characters each, and `!memories` lists them.
 
 Messages too old for the history are summarized into notes by `claude-haiku-5-5`. The
 notes start once 15 older messages exist, refresh after 25 more, and survive restarts.
+Each refresh builds on the previous notes, so commitments and running jokes can outlast the
+last 250 messages, which is as far back as a refresh reads. If a refresh fails or is cut off,
+the bot keeps the notes it had and waits 10 minutes before trying again.
 
 ### Images
 
