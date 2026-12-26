@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>matrix-llm-bot</title>
+<meta name="description" content="A self-hosted Matrix chat bot in Rust that uses Claude to hold conversations and run prompt-file commands.">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #fbfbfa;
+    --surface: #ffffff;
+    --text: #1d1f23;
+    --muted: #5b616b;
+    --line: #e4e5e8;
+    --accent: #0b6e4f;
+    --accent-soft: #e6f2ed;
+    --code-bg: #f3f4f6;
+    --radius: 12px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--accent); text-underline-offset: 0.15em; }
+  .wrap { width: min(100% - 2.5rem, 60rem); margin-inline: auto; }
+  header { padding-block: clamp(3rem, 8vw, 5.5rem) 2.5rem; }
+  .tag {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.1; margin: 0.8rem 0 0.6rem; letter-spacing: -0.02em; }
+  .pitch { font-size: clamp(1.1rem, 2.4vw, 1.3rem); color: var(--muted); max-width: 42rem; margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  .btn {
+    display: inline-block;
+    padding: 0.65rem 1.2rem;
+    border-radius: 8px;
+    border: 1px solid var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .btn.primary { background: var(--accent); color: #fff; }
+  section { padding-block: 2rem; border-top: 1px solid var(--line); }
+  h2 { font-size: 1.4rem; margin: 0 0 1rem; }
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+  }
+  .card h3 { margin: 0 0 0.35rem; font-size: 1.02rem; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+  :not(pre) > code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  ol { padding-left: 1.3rem; }
+  ol li { margin-bottom: 0.6rem; }
+  .note { color: var(--muted); font-size: 0.95rem; }
+  footer { padding-block: 2rem 3rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <span class="tag">Rust &middot; Matrix &middot; Claude</span>
+  <h1>matrix-llm-bot</h1>
+  <p class="pitch">A self-hosted Matrix chat bot that uses Claude to hold conversations, answer commands, and remember what your rooms talk about.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/mdellavo/matrix-llm-bot">View on GitHub</a>
+    <a class="btn" href="https://github.com/mdellavo/matrix-llm-bot#setup">Read the setup guide</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap">
+    <h2>What it does</h2>
+    <p>Built on <code>matrix-sdk</code> with TLS and end-to-end encryption support, the bot joins the rooms you configure, and any private conversation an allowed user invites it to. It records what's said in SQLite, uses Claude to classify each message, and replies when it's addressed, with room history, saved facts, web search, linked pages, and images as context.</p>
+  </section>
+
+  <section class="wrap">
+    <h2>Features</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Conversation</h3>
+        <p>Replies when mentioned, replied to, or called by name, in threads, using room history, memory, web search, linked pages, and images.</p>
+      </div>
+      <div class="card">
+        <h3>Commands as skills</h3>
+        <p><code>!commands</code> are prompt files under <code>skills/</code>, modeled on Claude Code's Skills. Fifteen ship as examples, including <code>!digest</code>, <code>!search</code>, <code>!weather</code>, and <code>!rt</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Role-playing games</h3>
+        <p><code>!dm</code> starts a game in its own room with the bot as Dungeon Master, with drawn maps, a party card, and dice rolls.</p>
+      </div>
+      <div class="card">
+        <h3>Private conversations</h3>
+        <p>One-on-one and small group chats where the bot answers without being addressed, limited to the users you allow.</p>
+      </div>
+      <div class="card">
+        <h3>Status page</h3>
+        <p>A built-in web page with activity stats, Claude costs, cache use, and a message browser. <code>!stats</code> posts the numbers in chat.</p>
+      </div>
+      <div class="card">
+        <h3>Cost controls and alerts</h3>
+        <p>A lifetime spending cap, a pause after rate limits, and private alerts to admins about spend, failing Claude calls, and the sync loop stopping.</p>
+      </div>
+      <div class="card">
+        <h3>Safe link fetching</h3>
+        <p>Linked pages are fetched only from public addresses. An optional headless Chrome renders JavaScript pages through a checking proxy inside the bot.</p>
+      </div>
+      <div class="card">
+        <h3>MCP endpoint</h3>
+        <p>An optional, token-protected <code>/mcp</code> endpoint lets Claude Code or another MCP client observe the bot and, if allowed, act on it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Quick start</h2>
+    <p>You need a Rust toolchain, a Matrix account for the bot, and an Anthropic API key.</p>
+    <ol>
+      <li>Clone the repository and copy the example config:
+<pre><code>git clone https://github.com/mdellavo/matrix-llm-bot.git
+cd matrix-llm-bot
+cp config.toml.example config.toml</code></pre></li>
+      <li>Edit <code>config.toml</code>: set <code>homeserver_url</code>, the bot's <code>username</code> and <code>password</code>, and the <code>rooms</code> to join.</li>
+      <li>Set your API key and run it:
+<pre><code>export ANTHROPIC_API_KEY="sk-ant-..."
+cargo run</code></pre></li>
+      <li>Open the status page at <code>http://127.0.0.1:8080</code>.</li>
+    </ol>
+    <p class="note">For running it in Docker, with an optional headless browser, see the <a href="https://github.com/mdellavo/matrix-llm-bot#deployment">deployment guide</a>. Set <code>cost_limit_usd</code> before you deploy: without it, nothing caps Claude spend.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a href="https://github.com/mdellavo/matrix-llm-bot">github.com/mdellavo/matrix-llm-bot</a>
+  &middot; <a href="https://github.com/mdellavo/matrix-llm-bot/blob/main/CHANGELOG.md">Changelog</a>
+</footer>
+</body>
+</html>

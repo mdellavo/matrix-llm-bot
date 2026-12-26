@@ -3,6 +3,21 @@
 Guidance for coding agents working in this repository. See `README.md` for what the
 bot does and how to run it, and `CHANGELOG.md` for what has shipped.
 
+A Rust (edition 2024) Matrix bot: one binary, built with Cargo, configured by
+`config.toml`, with its state in `data/`. It ships as the container in `Dockerfile`.
+
+## Commands
+
+```
+cp config.toml.example config.toml   # then fill in the bot account
+cargo build
+cargo run                            # needs ANTHROPIC_API_KEY and a real Matrix account
+cargo run -- export-game [name]      # a !dm game's log as JSON lines; reads config.toml
+                                     # and the database, but doesn't log in to Matrix
+```
+
+`MATRIX_LLM_BOT_CONFIG` points at another config file, and `RUST_LOG` sets log levels.
+
 ## Checks
 
 Run these before calling a change done:
@@ -11,6 +26,13 @@ Run these before calling a change done:
 cargo test
 cargo clippy --all-targets
 ```
+
+Both pass cleanly on `main`. There is no CI, so nothing runs them for you. Four tests
+that call live services are `#[ignore]`d; run them with `cargo test -- --ignored` only
+when you mean to.
+
+Don't run `cargo fmt` across the repo. The code isn't rustfmt-formatted, and a
+repo-wide format would bury the real change.
 
 No test calls the real Claude API or a Matrix server. Say so when a change depends on
 either, and list what still needs trying live.
@@ -121,6 +143,9 @@ To test Claude calls without the API, use the fake Messages server in `src/llm.r
 ## Docs and git
 
 - Update `README.md` and `config.toml.example` when behavior or options change.
+- `CHANGELOG.md` is written by hand, not generated, and is compiled into the binary.
+  Don't replace it with generated output: `changelog::current()` needs a
+  `## <version> - <date>` heading, and a test checks it against `Cargo.toml`.
 - Add user-facing changes to `CHANGELOG.md`. Each version covers one day of commits,
   and the newest version must match `version` in `Cargo.toml`. `!changelog` posts it
   in chat, so write entries for the people using the bot.
@@ -133,3 +158,5 @@ To test Claude calls without the API, use the fake Messages server in `src/llm.r
   on `main`.
 - The production deployment builds from `main`, so merging is the step that makes a
   change deployable. A restart is still needed for it to go live.
+- `docs/index.html` is the GitHub Pages project page, deployed by
+  `.github/workflows/pages.yml`. Keep it self-contained and in step with the README.
