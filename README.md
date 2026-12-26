@@ -718,3 +718,7 @@ Ideas for later, not commitments. See [CHANGELOG.md](CHANGELOG.md) for what's sh
 - Deploy pinned tags or commits, not `main`
 - CI for tests and clippy on every push
 - Replace the third-party Anthropic SDK with a small HTTP client, now that calls are raw HTTP
+
+## License
+
+The code is licensed under the GNU General Public License v3.0 or later; see [LICENSE](LICENSE). Third-party art, models and audio keep their own licenses, as credited above.
