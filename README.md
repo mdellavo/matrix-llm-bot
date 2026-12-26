@@ -659,7 +659,8 @@ Be careful with it:
 
 ## Development
 
-Run `cargo test` and `cargo clippy --all-targets` before sending a change. Coding
+Run `cargo test` and `cargo clippy --all-targets -- -D warnings` before sending a change.
+CI runs both on every push to `main` and every pull request. Coding
 conventions, the source layout, and safety rules are in [AGENTS.md](AGENTS.md).
 
 [CHANGELOG.md](CHANGELOG.md) is written by hand, one version per day of commits, and
@@ -716,7 +717,6 @@ Ideas for later, not commitments. See [CHANGELOG.md](CHANGELOG.md) for what's sh
 
 - Keep the bot's service definition in the deploy config
 - Deploy pinned tags or commits, not `main`
-- CI for tests and clippy on every push
 - Replace the third-party Anthropic SDK with a small HTTP client, now that calls are raw HTTP
 
 ## License
