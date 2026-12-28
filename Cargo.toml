@@ -1,6 +1,6 @@
 [package]
 name = "matrix-llm-bot"
-version = "0.23.0"
+version = "0.24.0"
 edition = "2024"
 # Also what the bot tells people when they ask where its code is.
 repository = "https://github.com/mdellavo/matrix-llm-bot"
@@ -13,12 +13,12 @@ anyhow = "1.0.103"
 axum = "0.8.9"
 base64 = "0.22"
 chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
-matrix-sdk = { version = "0.18.0", features = ["bundled-sqlite", "markdown"] }
+matrix-sdk = { version = "0.20.1", features = ["bundled-sqlite", "markdown"] }
 # Matches a version already resolved transitively (via matrix-sdk-crypto's `ulid`
 # dependency), so this adds no new distinct `rand` major version to the build.
 rand = "0.10"
 # Same version as matrix-sdk-sqlite: only one libsqlite3-sys can link into a binary.
-rusqlite = { version = "0.37", default-features = false, features = ["bundled"] }
+rusqlite = { version = "0.41", default-features = false, features = ["bundled"] }
 # rustls (not default-tls) so this reuses matrix-sdk's already-compiled TLS stack
 # instead of pulling in a second (openssl-based) one.
 reqwest = { version = "0.13.4", default-features = false, features = ["json", "query", "rustls"] }

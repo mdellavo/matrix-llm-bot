@@ -24,10 +24,11 @@ Run these before calling a change done:
 
 ```
 cargo test
-cargo clippy --all-targets
+cargo clippy --all-targets -- -D warnings
 ```
 
-Both pass cleanly on `main`. There is no CI, so nothing runs them for you. Four tests
+CI (`.github/workflows/ci.yml`) runs both, with clippy at `-D warnings`, on every push
+to `main` and every pull request, so fix warnings rather than leaving them. Four tests
 that call live services are `#[ignore]`d; run them with `cargo test -- --ignored` only
 when you mean to.
 
@@ -160,3 +161,5 @@ To test Claude calls without the API, use the fake Messages server in `src/llm.r
   change deployable. A restart is still needed for it to go live.
 - `docs/index.html` is the GitHub Pages project page, deployed by
   `.github/workflows/pages.yml`. Keep it self-contained and in step with the README.
+- Dependabot (`.github/dependabot.yml`) opens weekly updates for Cargo, GitHub Actions,
+  and the Dockerfile's images. Run `cargo audit` when changing dependencies.
