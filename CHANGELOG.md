@@ -3,6 +3,16 @@
 Notable changes to matrix-llm-bot, built from the git history. Each version covers
 one day of commits, newest first.
 
+## 0.25.0 - 2026-12-28
+
+### Changed
+
+- Updated the library the bot uses to call Claude. Replies, commands, and costs work as before
+
+### Fixed
+
+- A Claude response that reports one of its cache counts as empty no longer fails the reply
+
 ## 0.24.0 - 2026-12-26
 
 ### Fixed
