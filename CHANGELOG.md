@@ -3,11 +3,25 @@
 Notable changes to matrix-llm-bot, built from the git history. Each version covers
 one day of commits, newest first.
 
-## 0.24.0 - 2026-12-28
+## 0.25.0 - 2026-12-28
 
 ### Added
 
 - The MCP endpoint can show the bot's notes on a room's older chat with `room_notes`, and with `allow_control`, delete them with `reset_notes` when they've picked up something wrong. The next reply in the room writes new ones from recent messages
+
+### Changed
+
+- Updated the library the bot uses to call Claude. Replies, commands, and costs work as before
+
+### Fixed
+
+- A Claude response that reports one of its cache counts as empty no longer fails the reply
+
+## 0.24.0 - 2026-12-26
+
+### Fixed
+
+- Security fixes from updating the Matrix library to 0.20 and the bot's other dependencies. Among them: messages could be sent unencrypted in a newly created encrypted room, and a malicious homeserver could abuse device verification to reach encrypted history. The update migrates the bot's Matrix store, so an older build can't open it afterwards; back up `data/` before updating if you might roll back
 
 ## 0.23.0 - 2026-12-24
 

@@ -659,6 +659,19 @@ Be careful with it:
   maintained by Anthropic, so pin and review it accordingly. Claude calls use its raw
   request method (`src/llm.rs`), since its typed builders don't cover the newer API fields.
 
+## Development
+
+Run `cargo test` and `cargo clippy --all-targets -- -D warnings` before sending a change.
+CI runs both on every push to `main` and every pull request. Coding
+conventions, the source layout, and safety rules are in [AGENTS.md](AGENTS.md).
+
+[CHANGELOG.md](CHANGELOG.md) is written by hand, one version per day of commits, and
+is compiled into the binary for `!changelog` and the start notice. Each commit adds
+to it, and the newest version must match `version` in `Cargo.toml`. The pre-commit hook
+checks this once enabled with `git config core.hooksPath .githooks`.
+
+The project page at <https://mdellavo.github.io/matrix-llm-bot/> is built from `docs/`.
+
 ## Known limitations
 
 - Editing a message that was merged into a burst gets it a separate answer, since the
@@ -706,6 +719,8 @@ Ideas for later, not commitments. See [CHANGELOG.md](CHANGELOG.md) for what's sh
 
 - Keep the bot's service definition in the deploy config
 - Deploy pinned tags or commits, not `main`
-- CI for tests and clippy on every push
-- Alerts for sync failures, Claude errors, and spend
 - Replace the third-party Anthropic SDK with a small HTTP client, now that calls are raw HTTP
+
+## License
+
+The code is licensed under the GNU General Public License v3.0 or later; see [LICENSE](LICENSE). Third-party art, models and audio keep their own licenses, as credited above.

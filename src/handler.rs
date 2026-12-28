@@ -270,7 +270,7 @@ async fn replied_to(event: &OriginalSyncRoomMessageEvent, room: &Room) -> Option
 
     match room.event(target_id, None).await {
         Ok(target) => {
-            let sender = target.kind.sender()?;
+            let sender = target.kind.parse_sender()?;
             let content = target.kind.raw().get_field::<serde_json::Value>("content").ok().flatten();
             let body = content.as_ref().and_then(|content| content["body"].as_str().map(String::from));
             Some(RepliedTo {
