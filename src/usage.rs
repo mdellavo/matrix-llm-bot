@@ -485,18 +485,13 @@ mod tests {
         Usage {
             input_tokens,
             output_tokens,
-            cache_creation_input_tokens: 0,
-            cache_read_input_tokens: 0,
-            cache_creation: None,
-            server_tool_use: None,
-            inference_geo: None,
-            service_tier: None,
+            ..Default::default()
         }
     }
 
     fn usage_with_web_searches(input_tokens: u32, output_tokens: u32, web_search_requests: u32) -> Usage {
         Usage {
-            server_tool_use: Some(threatflux_anthropic_sdk::models::ServerToolUsage { web_search_requests }),
+            server_tool_use: Some(threatflux_anthropic_sdk::models::ServerToolUsage { web_search_requests, ..Default::default() }),
             ..usage(input_tokens, output_tokens)
         }
     }

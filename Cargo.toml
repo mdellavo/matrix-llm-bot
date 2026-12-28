@@ -1,6 +1,6 @@
 [package]
 name = "matrix-llm-bot"
-version = "0.24.0"
+version = "0.25.0"
 edition = "2024"
 # Also what the bot tells people when they ask where its code is.
 repository = "https://github.com/mdellavo/matrix-llm-bot"
@@ -8,7 +8,7 @@ repository = "https://github.com/mdellavo/matrix-llm-bot"
 [dependencies]
 # rustls-tls (not the default native-tls) so this unifies with our own rustls-only
 # reqwest 0.13 pin below instead of pulling in a second, openssl-based reqwest.
-threatflux-anthropic-sdk = { version = "0.2.0", default-features = false, features = ["rustls-tls"] }
+threatflux-anthropic-sdk = { version = "0.6.1", default-features = false, features = ["rustls-tls"] }
 anyhow = "1.0.103"
 axum = "0.8.9"
 base64 = "0.23"

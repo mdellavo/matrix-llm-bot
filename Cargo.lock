@@ -1810,10 +1810,12 @@ checksum = "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec"
 dependencies = [
  "jiff-core",
  "jiff-static",
+ "jiff-tzdb-platform",
  "log",
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -1835,6 +1837,21 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "jiff-tzdb"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "12e71a1b68a875a44a33bb7a1dd84392cb77145a3367a552a3cfe6a4f5cf3afc"
+
+[[package]]
+name = "jiff-tzdb-platform"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dc65b284afcfa8f6cf189c7274c805505314a7ab975c60e1f548bff56525420e"
+dependencies = [
+ "jiff-tzdb",
 ]
 
 [[package]]
@@ -2127,7 +2144,7 @@ checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
 
 [[package]]
 name = "matrix-llm-bot"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "ab_glyph",
  "anyhow",
@@ -4116,17 +4133,17 @@ dependencies = [
 
 [[package]]
 name = "threatflux-anthropic-sdk"
-version = "0.2.0"
+version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eb2343df81d58ee415873d61332b1b528bae564472f85b30470f5e48cd2cff03"
+checksum = "c245c9b62579b140b918b310bced6ace8b3c3799d6651f11b2f56084218eb133"
 dependencies = [
  "anyhow",
- "base64 0.22.1",
- "chrono",
+ "base64 0.23.1",
  "dotenvy",
  "futures",
  "governor",
  "http",
+ "jiff",
  "mime",
  "mime_guess",
  "nonzero_ext",

@@ -726,12 +726,7 @@ mod tests {
         threatflux_anthropic_sdk::models::Usage {
             input_tokens,
             output_tokens,
-            cache_creation_input_tokens: 0,
-            cache_read_input_tokens: 0,
-            cache_creation: None,
-            server_tool_use: None,
-            inference_geo: None,
-            service_tier: None,
+            ..Default::default()
         }
     }
 

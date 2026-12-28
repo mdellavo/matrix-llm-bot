@@ -669,6 +669,121 @@ mod tests {
             assert_eq!(seen[1].0, None);
         }
 
+        // The SDK only supplies the HTTP layer and the `Usage` type, so these pin down
+        // what it sends and what it reads back, which an SDK upgrade could change.
+        #[tokio::test]
+        async fn sends_the_messages_endpoint_the_api_key_version_and_beta_headers() {
+            type Headers = Arc<Mutex<Vec<(String, Option<String>, Option<String>, Option<String>)>>>;
+            let seen: Headers = Arc::default();
+            let app = axum::Router::new()
+                .route(
+                    "/v1/messages",
+                    axum::routing::post(
+                        |axum::extract::State(seen): axum::extract::State<Headers>, uri: axum::http::Uri, headers: axum::http::HeaderMap| async move {
+                            let header = |name: &str| headers.get(name).map(|value| value.to_str().unwrap().to_string());
+                            seen.lock().unwrap().push((
+                                uri.path().to_string(),
+                                header("x-api-key"),
+                                header("anthropic-version"),
+                                header("anthropic-beta"),
+                            ));
+                            axum::Json(response(json!([{"type": "text", "text": "ok"}]), "end_turn", "claude-opus-5-5"))
+                        },
+                    ),
+                )
+                .with_state(Arc::clone(&seen));
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let port = listener.local_addr().unwrap().port();
+            tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+            let config = threatflux_anthropic_sdk::Config::new("sk-ant-test-key")
+                .unwrap()
+                .with_base_url(format!("http://127.0.0.1:{port}/").parse().unwrap());
+            let client = Anthropic::new(config);
+
+            let body = json!({"model": "claude-opus-5-5", "max_tokens": 10, "messages": []});
+            send(&client, body, Some("some-beta"), "test", &tracker("test"), &Throttle::new(Duration::from_secs(1))).await.unwrap();
+
+            let seen = seen.lock().unwrap();
+            assert_eq!(
+                seen[0],
+                (
+                    "/v1/messages".to_string(),
+                    Some("sk-ant-test-key".to_string()),
+                    Some("2023-06-01".to_string()),
+                    Some("some-beta".to_string())
+                )
+            );
+        }
+
+        #[tokio::test]
+        async fn reads_every_usage_field_the_api_returns() {
+            let mut answer = response(json!([{"type": "text", "text": "ok"}]), "end_turn", "claude-opus-5-5");
+            answer["usage"] = json!({
+                "input_tokens": 1000,
+                "output_tokens": 500,
+                "cache_creation_input_tokens": 300,
+                "cache_read_input_tokens": 200,
+                "cache_creation": {"ephemeral_5m_input_tokens": 300, "ephemeral_1h_input_tokens": 0},
+                "server_tool_use": {"web_search_requests": 2, "web_fetch_requests": 1},
+                "output_tokens_details": {"thinking_tokens": 100},
+                "service_tier": "standard",
+                "a_field_from_the_future": {"x": 1},
+            });
+            let (client, _seen) = serve(vec![answer]).await;
+            let usage = tracker("usage");
+
+            complete(&client, &request(), &usage, &Throttle::new(Duration::from_secs(1))).await.unwrap();
+
+            let overall = usage.snapshot().overall;
+            assert_eq!(
+                (overall.input_tokens, overall.output_tokens, overall.cache_read_tokens, overall.cache_write_tokens),
+                (1000, 500, 200, 300)
+            );
+            assert_eq!((overall.request_count, overall.web_search_requests), (1, 2));
+        }
+
+        #[tokio::test]
+        async fn a_null_cache_counter_reads_as_zero() {
+            let mut answer = response(json!([{"type": "text", "text": "ok"}]), "end_turn", "claude-opus-5-5");
+            answer["usage"] = json!({"input_tokens": 10, "output_tokens": 5, "cache_read_input_tokens": null});
+            let (client, _seen) = serve(vec![answer]).await;
+            let usage = tracker("usage");
+
+            complete(&client, &request(), &usage, &Throttle::new(Duration::from_secs(1))).await.unwrap();
+
+            assert_eq!(usage.snapshot().overall.cache_read_tokens, 0);
+        }
+
+        #[tokio::test]
+        async fn a_rate_limit_pauses_further_calls_and_counts_as_a_failure() {
+            let app = axum::Router::new().route(
+                "/v1/messages",
+                axum::routing::post(|| async {
+                    (
+                        axum::http::StatusCode::TOO_MANY_REQUESTS,
+                        axum::Json(json!({"type": "error", "error": {"type": "rate_limit_error", "message": "slow down"}})),
+                    )
+                }),
+            );
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let port = listener.local_addr().unwrap().port();
+            tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+            let config = threatflux_anthropic_sdk::Config::new("test-key")
+                .unwrap()
+                .with_base_url(format!("http://127.0.0.1:{port}/").parse().unwrap())
+                .with_max_retries(0);
+            let client = Anthropic::new(config);
+            let throttle = Throttle::new(Duration::from_secs(60));
+            let usage = tracker("limited");
+
+            let result = complete(&client, &request(), &usage, &throttle).await;
+
+            assert!(result.is_err());
+            assert!(throttle.remaining().is_some(), "a 429 should start the cooldown");
+            assert_eq!(usage.recent_failures().len(), 1);
+            assert_eq!(usage.snapshot().overall.input_tokens, 0);
+        }
+
         #[tokio::test]
         async fn prices_the_model_that_actually_answered() {
             let (client, _seen) =
