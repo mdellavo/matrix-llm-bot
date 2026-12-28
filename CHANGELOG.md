@@ -3,6 +3,12 @@
 Notable changes to matrix-llm-bot, built from the git history. Each version covers
 one day of commits, newest first.
 
+## 0.24.0 - 2026-12-28
+
+### Added
+
+- The MCP endpoint can show the bot's notes on a room's older chat with `room_notes`, and with `allow_control`, delete them with `reset_notes` when they've picked up something wrong. The next reply in the room writes new ones from recent messages
+
 ## 0.23.0 - 2026-12-24
 
 ### Changed

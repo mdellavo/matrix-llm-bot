@@ -360,7 +360,9 @@ Messages too old for the history are summarized into notes by `claude-haiku-5-5`
 notes start once 15 older messages exist, refresh after 25 more, and survive restarts.
 Each refresh builds on the previous notes, so commitments and running jokes can outlast the
 last 250 messages, which is as far back as a refresh reads. If a refresh fails or is cut off,
-the bot keeps the notes it had and waits 10 minutes before trying again.
+the bot keeps the notes it had and waits 10 minutes before trying again. The
+[MCP endpoint](#mcp-endpoint) can show a room's notes and reset them if they've picked up
+something wrong.
 
 ### Images
 
@@ -616,9 +618,9 @@ Tools come in three tiers, each switched on separately:
 
 | Tier | Setting | Tools |
 |---|---|---|
-| Observe | always on | `status`, `usage`, `stats`, `room_stats`, `recent_messages`, `search_messages`, `thread`, `get_prompt` (the exact prompts behind a classification and reply), `cache_check` (where consecutive chat prompts stop matching, which is what stops cache reads), `room_facts`, `skills`, `ignored_users`, `recent_logs`, `recent_failures` |
+| Observe | always on | `status`, `usage`, `stats`, `room_stats`, `recent_messages`, `search_messages`, `thread`, `get_prompt` (the exact prompts behind a classification and reply), `cache_check` (where consecutive chat prompts stop matching, which is what stops cache reads), `room_facts`, `room_notes` (the notes on older chat), `skills`, `ignored_users`, `recent_logs`, `recent_failures` |
 | Claude | `allow_llm` | `classify` runs the classifier on any text without posting anything, and says whether code would treat it as addressed or as a command. `replay_reply` sends a past reply's stored prompt again, optionally on another model or with a different system prompt, and returns the new answer next to the old one. Both count toward `cost_limit_usd`, under `mcp:` labels. Replays run without tools, so they can't search the web or save facts |
-| Control | `allow_control` | `send_message`, `react`, `remember_fact`, `forget_fact`, `ignore_user`, `unignore_user`, `reload_skills`, `clear_throttle`, `join_room`, `leave_room`. Each one is logged and sent to `notify_users` as an alert, so no one holding the token can act unseen |
+| Control | `allow_control` | `send_message`, `react`, `remember_fact`, `forget_fact`, `reset_notes`, `ignore_user`, `unignore_user`, `reload_skills`, `clear_throttle`, `join_room`, `leave_room`. Each one is logged and sent to `notify_users` as an alert, so no one holding the token can act unseen |
 
 Be careful with it:
 
