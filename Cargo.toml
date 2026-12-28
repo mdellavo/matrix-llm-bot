@@ -11,7 +11,7 @@ repository = "https://github.com/mdellavo/matrix-llm-bot"
 threatflux-anthropic-sdk = { version = "0.2.0", default-features = false, features = ["rustls-tls"] }
 anyhow = "1.0.103"
 axum = "0.8.9"
-base64 = "0.22"
+base64 = "0.23"
 chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
 matrix-sdk = { version = "0.20.1", features = ["bundled-sqlite", "markdown"] }
 # Matches a version already resolved transitively (via matrix-sdk-crypto's `ulid`
