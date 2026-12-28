@@ -56,10 +56,10 @@ those that still matter, with their dates, and drop commitments that are done an
 Aim for 250 words at most. Every bullet is a complete thought, so to save space, leave out whole bullets, starting \
 with the oldest topics. Reply with only the notes.";
 
-struct CachedSummary {
+pub struct CachedSummary {
     /// The newest message this summary covers.
-    through_event_id: String,
-    text: String,
+    pub through_event_id: String,
+    pub text: String,
 }
 
 /// Something the bot was told to remember. Facts belong to the room they were
@@ -210,7 +210,7 @@ impl RoomMemory {
 
     /// The saved summary. One that was cut off or refused, which older versions saved,
     /// counts as missing so it gets replaced.
-    fn cached_summary(&self, room_id: &str) -> Option<CachedSummary> {
+    pub fn cached_summary(&self, room_id: &str) -> Option<CachedSummary> {
         let result = self.database.with(|connection| {
             connection
                 .query_row("SELECT through_event_id, text FROM room_summaries WHERE room_id = ?1", [room_id], |row| {
@@ -224,6 +224,14 @@ impl RoomMemory {
                 None
             })
             .filter(|summary| !llm::is_incomplete(&summary.text))
+    }
+
+    /// Deletes a room's summary, so the next refresh starts over from the messages it
+    /// reads. Whether there was one.
+    pub fn reset_summary(&self, room_id: &str) -> Result<bool> {
+        let deleted = self.database.with(|connection| connection.execute("DELETE FROM room_summaries WHERE room_id = ?1", [room_id]))?;
+        self.failed_refreshes.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).remove(room_id);
+        Ok(deleted > 0)
     }
 
     fn failed_recently(&self, room_id: &str) -> bool {
@@ -270,11 +278,23 @@ impl RoomMemory {
 
         match llm::complete_whole(client, &request, usage_tracker, rate_limit).await {
             Ok(text) => {
-                let saved = self.database.transaction(|transaction| save_summary(transaction, room_id, &newest.event_id, &text));
-                if let Err(err) = saved {
-                    warn!(?err, room_id, "failed to persist room summary");
+                let saved = self.database.transaction(|transaction| {
+                    // A reset while Claude was writing would be undone by saving notes
+                    // built on the ones it deleted.
+                    if cached.is_some() && !has_summary(transaction, room_id)? {
+                        return Ok(false);
+                    }
+                    save_summary(transaction, room_id, &newest.event_id, &text)?;
+                    Ok(true)
+                });
+                match saved {
+                    Ok(true) => Some(text),
+                    Ok(false) => None,
+                    Err(err) => {
+                        warn!(?err, room_id, "failed to persist room summary");
+                        Some(text)
+                    }
                 }
-                Some(text)
             }
             Err(err) => {
                 warn!(?err, room_id, "failed to refresh room summary");
@@ -286,6 +306,12 @@ impl RoomMemory {
             }
         }
     }
+}
+
+fn has_summary(connection: &Connection, room_id: &str) -> Result<bool> {
+    connection
+        .query_row("SELECT EXISTS (SELECT 1 FROM room_summaries WHERE room_id = ?1)", [room_id], |row| row.get(0))
+        .context("failed to check for a room summary")
 }
 
 fn summary_turn(previous: Option<&str>, older: &[LoggedMessage], bot_name: &str) -> String {
@@ -528,6 +554,34 @@ mod tests {
                 assert_eq!(fixture.requests(), 1, "the second call is too soon to try again");
                 assert_eq!(fixture.memory.cached_summary("!a").unwrap().text, "good notes");
             }
+        }
+
+        #[tokio::test]
+        async fn a_reset_starts_over_without_the_old_notes_or_the_wait_to_retry() {
+            let fixture = Fixture::new(vec![answer("cut", "max_tokens"), answer("fresh notes", "end_turn")]).await;
+            fixture.save("planted notes");
+            assert_eq!(fixture.summary_through(45).await.as_deref(), Some("planted notes"));
+
+            assert!(fixture.memory.reset_summary("!a").unwrap());
+            assert!(!fixture.memory.reset_summary("!a").unwrap(), "nothing left to reset");
+
+            assert_eq!(fixture.summary_through(45).await.as_deref(), Some("fresh notes"));
+            assert!(!fixture.user_turn(1).contains("planted notes"));
+        }
+
+        #[tokio::test]
+        async fn a_reset_during_a_refresh_isnt_undone_by_it() {
+            let fixture = Fixture::new(vec![answer("notes built on planted ones", "end_turn")]).await;
+            fixture.save("planted notes");
+
+            // The refresh reads the old notes and starts its request on its first poll,
+            // so the reset lands before the answer does.
+            let (summary, reset) = tokio::join!(biased; fixture.summary_through(45), async { fixture.memory.reset_summary("!a") });
+
+            assert!(reset.unwrap());
+            assert_eq!(fixture.requests(), 1);
+            assert_eq!(summary, None);
+            assert!(fixture.memory.cached_summary("!a").is_none());
         }
 
         #[tokio::test]

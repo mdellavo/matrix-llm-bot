@@ -97,9 +97,9 @@ rooms = ["#some-room:matrix.org"]
 # token = ""
 # Tools that call Claude and count toward cost_limit_usd: classify and replay_reply.
 # allow_llm = false
-# Tools that act: sending messages, reactions, facts, ignoring users, reloading
-# skills, clearing the rate-limit pause, and joining or leaving rooms. Each is logged
-# and sent to notify_users.
+# Tools that act: sending messages, reactions, facts, resetting a room's notes on older
+# chat, ignoring users, reloading skills, clearing the rate-limit pause, and joining or
+# leaving rooms. Each is logged and sent to notify_users.
 # allow_control = false
 # Show private conversations and !dm games too.
 # include_private_rooms = false
